@@ -1,6 +1,6 @@
 # KrishiPrabandh — Backend (FastAPI)
 
-A production-style FastAPI backend serving the KrishiPrabandh agricultural scheme processing platform. Uses a JSON flat-file as its data store for portability.
+A FastAPI backend serving the KrishiPrabandh agricultural scheme processing platform, with Supabase (PostgreSQL) as its data store.
 
 ---
 
@@ -8,7 +8,7 @@ A production-style FastAPI backend serving the KrishiPrabandh agricultural schem
 
 - **Framework**: FastAPI + Uvicorn
 - **Language**: Python 3.11+
-- **Data store**: `data/applications.json` (read/write via `utils/loader.py`)
+- **Data store**: Supabase (schema in `supabase_migration.sql`, client in `app/db/client.py`)
 - **Auth**: Stateless (frontend handles session via LocalStorage)
 
 ---
@@ -19,24 +19,12 @@ A production-style FastAPI backend serving the KrishiPrabandh agricultural schem
 backend/
 ├── main.py                  # FastAPI app, CORS middleware, router registration
 ├── requirements.txt         # Python dependencies
-│
-├── routes/
-│   ├── applications.py      # CRUD + status updates + photo upload
-│   ├── insights.py          # Summary stats, priority list, fraud alerts
-│   └── logs.py              # Audit log read/write
-│
-├── services/
-│   ├── workflow.py          # Status transition rules & validation
-│   └── fraud.py             # Fraud detection heuristics
-│
-├── models/
-│   └── schemas.py           # Pydantic request/response models
-│
-├── utils/
-│   └── loader.py            # load_applications / save_applications / find_by_id
-│
-└── data/
-    └── applications.json    # Live flat-file database (source of truth)
+├── supabase_migration.sql   # Database schema
+└── app/
+    ├── api/v1/              # Routers: applications, insights, logs, gr, mandals, sahayaks, mka
+    ├── domain/              # Repository + service per feature (applications, insights,
+    │                        #   mandals, sahayaks, vistar, gr_parser)
+    └── db/client.py         # Supabase client and pagination helper
 ```
 
 ---
@@ -44,11 +32,12 @@ backend/
 ## Running Locally
 
 ```bash
+cp .env.example .env        # add your Supabase URL and publishable key
 pip install -r requirements.txt
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-- API base: `http://localhost:8000`
+- API base: `http://localhost:8000/api/v1`
 - Swagger UI: `http://localhost:8000/docs`
 - ReDoc: `http://localhost:8000/redoc`
 
