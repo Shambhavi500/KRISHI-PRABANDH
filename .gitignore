@@ -46,7 +46,7 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
-logs/
+/logs/
 *.log
 
 # PWA dev service worker output
