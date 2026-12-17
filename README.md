@@ -10,7 +10,7 @@
 |-----------|-----------------------------------------|
 | Frontend  | React 18 + Vite, Vanilla CSS            |
 | Backend   | FastAPI (Python 3.11+), Uvicorn         |
-| Data      | JSON flat-file store (`backend/data/`)  |
+| Data      | Supabase (PostgreSQL)                   |
 | Auth      | LocalStorage-based session (mock auth)  |
 
 ---
@@ -21,21 +21,22 @@
 KRISHI-PRABANDH/
 ├── frontend/                  # React + Vite UI
 │   └── src/
-│       ├── pages/             # Route-level page components
+│       ├── pages/             # Route-level pages (officer, farmer, TAO, CAO, district)
+│       ├── features/          # Applications, GR parser, insights, mandals, sahayaks, MKA
 │       ├── components/        # Reusable UI components
 │       ├── context/           # Auth & Language context providers
-│       ├── hooks/             # Custom hooks (useToast, etc.)
-│       ├── utils/             # API client, translations, CV engine
+│       ├── shared/api/        # API client (http://localhost:8000/api/v1)
+│       ├── hooks/ utils/      # Custom hooks and helpers
 │       └── styles/            # Global CSS design tokens
 │
 ├── backend/                   # FastAPI server
-│   ├── main.py                # App entry point + CORS config
-│   ├── routes/                # API route handlers
-│   ├── services/              # Business logic (workflow, fraud)
-│   ├── models/                # Pydantic request/response schemas
-│   ├── utils/                 # Data loader, file utilities
-│   └── data/
-│       └── applications.json  # Live application records (flat-file DB)
+│   ├── main.py                # App entry point, CORS, router registration
+│   ├── app/
+│   │   ├── api/v1/            # Routers: applications, insights, logs, gr, mandals, sahayaks, mka
+│   │   ├── domain/            # Repositories and services per feature
+│   │   └── db/client.py       # Supabase client
+│   ├── supabase_migration.sql # Database schema
+│   └── requirements.txt
 │
 └── README.md
 ```
@@ -53,6 +54,8 @@ KRISHI-PRABANDH/
 ---
 
 ### Backend (FastAPI)
+
+Create a Supabase project, run `backend/supabase_migration.sql`, then copy `backend/.env.example` to `backend/.env` and fill in the project URL and publishable key.
 
 ```bash
 cd backend
@@ -79,17 +82,22 @@ UI runs at: `http://localhost:5173`
 
 ## Key API Endpoints
 
-| Method | Endpoint                                  | Description                        |
-|--------|-------------------------------------------|------------------------------------|
-| GET    | `/applications`                           | List all applications (filterable) |
-| GET    | `/applications/{id}`                      | Get single application             |
-| POST   | `/applications/{id}/status`               | Update application status          |
-| POST   | `/applications/{id}/upload-photo`         | Upload field photo (multipart)     |
-| GET    | `/insights/summary`                       | Dashboard summary stats            |
-| GET    | `/insights/priority`                      | Priority-ranked applications       |
-| GET    | `/insights/fraud-alerts`                  | Fraud detection results            |
-| GET    | `/logs`                                   | Audit log entries                  |
-| POST   | `/logs`                                   | Append audit log entry             |
+All routes are served under `/api/v1`. Full interactive docs are at `http://localhost:8000/docs`.
+
+| Method | Endpoint                                     | Description                        |
+|--------|----------------------------------------------|------------------------------------|
+| GET    | `/applications`                              | List applications                  |
+| GET    | `/applications/{id}`                         | Get a single application           |
+| POST   | `/applications/{id}/status`                  | Update application status          |
+| POST   | `/applications/{id}/upload-photo`            | Upload field photo (multipart)     |
+| GET    | `/insights/summary`                          | Dashboard summary stats            |
+| GET    | `/insights/priority`                         | Priority-ranked applications       |
+| GET    | `/insights/fraud-alerts`                     | Fraud detection results            |
+| GET    | `/mandals/{mandal_id}/summary`               | Mandal-level summary               |
+| GET    | `/sahayaks/{sahayak_id}/applications`        | Applications assigned to a sahayak |
+| POST   | `/gr/parse`                                  | Parse a Government Resolution PDF  |
+| GET    | `/logs`                                      | Audit log entries                  |
+| POST   | `/logs`                                      | Append audit log entry             |
 
 ---
 
