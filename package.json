@@ -1,7 +1,7 @@
 {
   "name": "krishi-prabandh",
   "version": "1.0.0",
-  "description": "> A full-stack field operations and scheme processing platform for Maharashtra Government agricultural officers.",
+  "description": "Agricultural scheme management platform for Maharashtra agricultural officers",
   "main": "index.js",
   "dependencies": {
     "adler-32": "^1.3.1",
@@ -20,14 +20,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kanishkasalgude/KRISHI-PRABANDH.git"
+    "url": "git+https://github.com/Shambhavi500/KRISHI-PRABANDH.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/kanishkasalgude/KRISHI-PRABANDH/issues"
+    "url": "https://github.com/Shambhavi500/KRISHI-PRABANDH/issues"
   },
-  "homepage": "https://github.com/kanishkasalgude/KRISHI-PRABANDH#readme"
+  "homepage": "https://github.com/Shambhavi500/KRISHI-PRABANDH#readme"
 }
