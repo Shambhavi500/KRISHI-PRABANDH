@@ -48,3 +48,6 @@ pnpm-debug.log*
 lerna-debug.log*
 logs/
 *.log
+
+# PWA dev service worker output
+dev-dist/
