@@ -1,121 +1,58 @@
-# KrishiPrabandh — Agricultural Scheme Management Platform
+# Krishi Prabandh
 
-> A full-stack field operations and scheme processing platform for Maharashtra Government agricultural officers.
+Software for Maharashtra's agricultural officers to check scheme applications, plan field visits and spot suspicious claims.
 
----
+Crop-damage compensation is mostly checked by hand, which is slow and easy to cheat. Krishi Prabandh puts applications, field photos and government orders in one place, so an officer can see what needs attention first.
 
-## Tech Stack
+**National runner-up at the Pune Agri International Hackathon 2026**, with a ₹15 lakh government development grant. It is a working prototype, not a deployed government system.
 
-| Layer     | Technology                              |
-|-----------|-----------------------------------------|
-| Frontend  | React 18 + Vite, Vanilla CSS            |
-| Backend   | FastAPI (Python 3.11+), Uvicorn         |
-| Data      | Supabase (PostgreSQL)                   |
-| Auth      | LocalStorage-based session (mock auth)  |
+## What officers can do
 
----
+- Filter and sort applications, with the most urgent ranked first
+- Plan the day's field visits, then approve or reject afterwards
+- Take a photo in the field and attach it to an application
+- Review fraud alerts
+- Upload a Government Resolution PDF and get its main points
+- Switch the interface between English and Marathi
 
-## Project Structure
+There are separate views for farmers, field officers, and taluka and district officials. Farmers can also record their own crops offline with the companion Android app, [EPeekPahani](https://github.com/Shambhavi500/EPeekPahani).
 
-```
-KRISHI-PRABANDH/
-├── frontend/                  # React + Vite UI
-│   └── src/
-│       ├── pages/             # Route-level pages (officer, farmer, TAO, CAO, district)
-│       ├── features/          # Applications, GR parser, insights, mandals, sahayaks, MKA
-│       ├── components/        # Reusable UI components
-│       ├── context/           # Auth & Language context providers
-│       ├── shared/api/        # API client (http://localhost:8000/api/v1)
-│       ├── hooks/ utils/      # Custom hooks and helpers
-│       └── styles/            # Global CSS design tokens
-│
-├── backend/                   # FastAPI server
-│   ├── main.py                # App entry point, CORS, router registration
-│   ├── app/
-│   │   ├── api/v1/            # Routers: applications, insights, logs, gr, mandals, sahayaks, mka
-│   │   ├── domain/            # Repositories and services per feature
-│   │   └── db/client.py       # Supabase client
-│   ├── supabase_migration.sql # Database schema
-│   └── requirements.txt
-│
-└── README.md
-```
+## Run it
 
----
-
-## Getting Started
-
-### Prerequisites
-
-- **Node.js** v18+
-- **Python** 3.11+
-- **pip** (for backend dependencies)
-
----
-
-### Backend (FastAPI)
-
-Create a Supabase project, run `backend/supabase_migration.sql`, then copy `backend/.env.example` to `backend/.env` and fill in the project URL and publishable key.
+You need Python 3.11+, Node.js 18+ and a [Supabase](https://supabase.com) project.
 
 ```bash
-cd backend
-pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+git clone https://github.com/Shambhavi500/KRISHI-PRABANDH.git
+cd KRISHI-PRABANDH
 ```
 
-API runs at: `http://localhost:8000`  
-Interactive docs: `http://localhost:8000/docs`
+1. In Supabase, run `backend/supabase_migration.sql`.
+2. Copy `backend/.env.example` to `backend/.env` and add your project URL and publishable key.
+3. Start the backend:
 
----
+   ```bash
+   cd backend
+   pip install -r requirements.txt
+   uvicorn main:app --port 8000 --reload
+   ```
 
-### Frontend (React + Vite)
+4. Start the frontend in a second terminal:
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-UI runs at: `http://localhost:5173`
+Open http://localhost:5173. Sign-in is mocked for the demo and is not secure. API docs are at http://localhost:8000/docs.
 
----
+## Find your way around
 
-## Key API Endpoints
+| Folder | What's there |
+|---|---|
+| `backend/app/api/v1` | API routes |
+| `backend/app/domain` | The logic for applications, insights, field staff and order parsing |
+| `frontend/src/pages` | Screens, grouped by role |
+| `frontend/src/features` | Applications, insights, logs and the order parser |
 
-All routes are served under `/api/v1`. Full interactive docs are at `http://localhost:8000/docs`.
-
-| Method | Endpoint                                     | Description                        |
-|--------|----------------------------------------------|------------------------------------|
-| GET    | `/applications`                              | List applications                  |
-| GET    | `/applications/{id}`                         | Get a single application           |
-| POST   | `/applications/{id}/status`                  | Update application status          |
-| POST   | `/applications/{id}/upload-photo`            | Upload field photo (multipart)     |
-| GET    | `/insights/summary`                          | Dashboard summary stats            |
-| GET    | `/insights/priority`                         | Priority-ranked applications       |
-| GET    | `/insights/fraud-alerts`                     | Fraud detection results            |
-| GET    | `/mandals/{mandal_id}/summary`               | Mandal-level summary               |
-| GET    | `/sahayaks/{sahayak_id}/applications`        | Applications assigned to a sahayak |
-| POST   | `/gr/parse`                                  | Parse a Government Resolution PDF  |
-| GET    | `/logs`                                      | Audit log entries                  |
-| POST   | `/logs`                                      | Append audit log entry             |
-
----
-
-## Features
-
-- **Applications Dashboard** — Filter, sort, and action scheme applications with live priority scoring
-- **Visit Planner** — Field officer daily route with risk-level tracking; post-visit state transitions (Approve / Reject)
-- **Capture Photo** — Live camera capture or file-picker upload; image sent as `multipart/form-data` to backend
-- **Fraud Alerts** — Automated detection of duplicate claims and anomalous applications
-- **Advanced Tools** — CV-based document analysis engine
-- **Multilingual UI** — English / Marathi toggle via Language context
-- **Audit Logs** — Every status change and upload is recorded server-side
-
----
-
-## Default Login
-
-| Role    | Username | Password |
-|---------|----------|----------|
-| Officer | `officer`| `pass`   |
-| Farmer  | `farmer` | `pass`   |
+Built with React, Vite, FastAPI and Supabase.
